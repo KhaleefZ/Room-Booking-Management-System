@@ -23,6 +23,8 @@ export default function InvoiceForm() {
     guest_gst_number: "",
     check_in: format(new Date(), "yyyy-MM-dd"),
     check_out: format(addDays(new Date(), 1), "yyyy-MM-dd"),
+    check_in_time: "",
+    check_out_time: "",
     selected_room_ids: [],
     discount_amount: 0,
     description: "",
@@ -65,6 +67,9 @@ export default function InvoiceForm() {
         guest_gst_number: invoiceData.guest_gst_number || "",
         check_in: invoiceData.check_in || "",
         check_out: invoiceData.check_out || "",
+        // API returns "HH:MM:SS"; <input type="time"> expects "HH:MM"
+        check_in_time: invoiceData.check_in_time ? invoiceData.check_in_time.slice(0, 5) : "",
+        check_out_time: invoiceData.check_out_time ? invoiceData.check_out_time.slice(0, 5) : "",
         selected_room_ids: selectedRoomIds,
         discount_amount: Number(invoiceData.discount_amount) || 0,
         description: invoiceData.description || "",
@@ -221,6 +226,14 @@ export default function InvoiceForm() {
       toast.error("Please provide a valid Invoice Number.");
       return;
     }
+    if (
+      form.check_in === form.check_out &&
+      form.check_in_time && form.check_out_time &&
+      form.check_out_time <= form.check_in_time
+    ) {
+      toast.error("Check-out time must be after check-in time on a same-day stay.");
+      return;
+    }
 
     const roomDetailsStr = selectedRoomsList
       .map((r) => `Room ${r.room_number} (${r.room_type})`)
@@ -237,6 +250,9 @@ export default function InvoiceForm() {
       room_count: roomCount,
       check_in: form.check_in,
       check_out: form.check_out,
+      // Optional: send null when empty (DRF rejects "" for TimeField)
+      check_in_time: form.check_in_time || null,
+      check_out_time: form.check_out_time || null,
       nights: nights,
       base_amount: baseAmount,
       tax_amount: taxAmount,
@@ -366,6 +382,24 @@ export default function InvoiceForm() {
                     onChange={(e) => setForm({ ...form, check_out: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-brand-500 transition-colors"
                     required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Check-in Time (Optional)</label>
+                  <input
+                    type="time"
+                    value={form.check_in_time}
+                    onChange={(e) => setForm({ ...form, check_in_time: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-brand-500 transition-colors"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Check-out Time (Optional)</label>
+                  <input
+                    type="time"
+                    value={form.check_out_time}
+                    onChange={(e) => setForm({ ...form, check_out_time: e.target.value })}
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-brand-500 transition-colors"
                   />
                 </div>
                 <div className="space-y-2">

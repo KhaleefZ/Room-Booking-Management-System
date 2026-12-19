@@ -23,6 +23,9 @@ class Invoice(models.Model):
     room_count = models.PositiveIntegerField(default=1)
     check_in = models.DateField()
     check_out = models.DateField()
+    # Optional actual times (manual invoices); PDF falls back to hotel default times when empty
+    check_in_time = models.TimeField(null=True, blank=True)
+    check_out_time = models.TimeField(null=True, blank=True)
     nights = models.PositiveIntegerField()
     
     base_amount = models.DecimalField(max_digits=10, decimal_places=2)

@@ -5,12 +5,14 @@ import { login } from "../api/auth";
 import { getPublicSettings } from "../api/settings";
 import useAuthStore from "../store/authStore";
 import toast from "react-hot-toast";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function Login() {
   const navigate = useNavigate();
   const { setTokens, setUser, isAuthenticated } = useAuthStore();
   const [form, setForm] = useState({ username: "" , password: "" });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const { data: settings } = useQuery({
     queryKey: ["public-settings"],
@@ -72,14 +74,27 @@ export default function Login() {
               <label className="block text-sm font-medium text-gray-300 mb-1">
                 Password
               </label>
-              <input
-                type="password"
-                required
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full rounded-lg bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:border-brand-500 focus:ring-brand-500 text-sm"
-                placeholder="Enter password"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  className="w-full rounded-lg bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:border-brand-500 focus:ring-brand-500 text-sm pr-10"
+                  placeholder="Enter password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  title={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-white focus:outline-none focus-visible:text-white"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
             <button
               type="submit"

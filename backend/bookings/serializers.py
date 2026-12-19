@@ -10,6 +10,20 @@ class InvoiceSerializer(serializers.ModelSerializer):
         model = Invoice
         fields = "__all__"
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        # Optional stay times: on a same-day stay, check-out must be after check-in
+        inst = self.instance
+        check_in = attrs.get("check_in", getattr(inst, "check_in", None))
+        check_out = attrs.get("check_out", getattr(inst, "check_out", None))
+        in_time = attrs.get("check_in_time", getattr(inst, "check_in_time", None))
+        out_time = attrs.get("check_out_time", getattr(inst, "check_out_time", None))
+        if check_in and check_out and check_in == check_out and in_time and out_time and out_time <= in_time:
+            raise serializers.ValidationError(
+                {"check_out_time": "Check-out time must be after check-in time on a same-day stay."}
+            )
+        return attrs
+
 
 class BookingCreateSerializer(serializers.Serializer):
     guest_id = serializers.IntegerField(required=False, allow_null=True)

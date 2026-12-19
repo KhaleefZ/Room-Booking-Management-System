@@ -310,10 +310,18 @@
             </td>
             <td class="summary-col" style="padding-left: 20px;">
                 <div class="section-title">Stay Details</div>
+                {% if invoice.check_in_time %}
+                <div class="info-row"><span class="info-label">Check-in:</span> {{ invoice.check_in|date:"d M Y" }}, {{ invoice.check_in_time|time:"h:i A" }}</div>
+                {% else %}
                 <div class="info-row"><span class="info-label">Check-in:</span> {{ invoice.check_in|date:"D, d M Y" }}
                     at {{ check_in_time|default:"12:00 PM" }}</div>
+                {% endif %}
+                {% if invoice.check_out_time %}
+                <div class="info-row"><span class="info-label">Check-out:</span> {{ invoice.check_out|date:"d M Y" }}, {{ invoice.check_out_time|time:"h:i A" }}</div>
+                {% else %}
                 <div class="info-row"><span class="info-label">Check-out:</span> {{ invoice.check_out|date:"D, d M Y" }}
                     at {{ check_out_time|default:"12:00 PM" }}</div>
+                {% endif %}
                 <div class="info-row"><span class="info-label">Duration:</span> {{ invoice.nights }} Night(s)</div>
                 {% if invoice.booking %}
                 <div class="info-row"><span class="info-label">Room Details:</span> {{ invoice.room_details }}</div>
